@@ -8,6 +8,7 @@ avocado_router = FastAPI()
 scaler = joblib.load('scalerAv.pkl')
 log_model = joblib.load('log_model.pkl')
 
+color_list = ['dark green', 'green', 'purple']
 
 class AvocadoSchema(BaseModel):
     firmness: float
@@ -26,13 +27,10 @@ async def avocado_predicted(avocado: AvocadoSchema):
     new_color_category = avocado_dict.pop('color_category')
 
     color1or_0 = [
-        1 if new_color_category == 'dark green' else 0,
-        1 if new_color_category == 'green' else 0,
-        1 if new_color_category == 'purple' else 0
+        1 if new_color_category == i else 0 for i in color_list
     ]
 
     features = list(avocado_dict.values()) + color1or_0
-
     scaled_data = scaler.transform([features])
     pred = log_model.predict(scaled_data)[0]
 
